@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${product.name + ' - ActiveWear'}">Товар - ActiveWear</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">🏔️ ActiveWear</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" style="border: 1px solid white;">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/}">Главная</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/catalog}">Каталог</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/orders/my}">📦 Мои заказы</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <span class="navbar-text me-3">👤 <strong sec:authentication="name"></strong></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5" th:if="${product}">
+        <a th:href="@{/catalog}" class="btn btn-secondary mb-4">← Назад к каталогу</a>
+        
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="product-image" style="border-radius: 15px; height: 500px; overflow: hidden; position: relative;">
+                    <!-- Используем URL изображения или иконку по умолчанию -->
+                    <img th:if="${product.imageUrl != null && !product.imageUrl.isEmpty()}" 
+                         th:src="${product.imageUrl}" 
+                         th:alt="${product.name}"
+                         style="width: 100%; height: 100%; object-fit: cover; position: relative; z-index: 1;"
+                         onerror="this.onerror=null; this.style.display='none'; var fallback = this.parentElement.querySelector('.product-icon-fallback'); if(fallback) fallback.style.display='flex';">
+                    <div th:classappend="'product-icon-fallback'"
+                         th:style="${product.imageUrl == null || product.imageUrl.isEmpty() ? 'display: flex;' : 'display: none;'}"
+                         style="font-size: 8rem; opacity: 0.3; align-items: center; justify-content: center; width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 0;">
+                        <span th:switch="${product.id % 4}">
+                            <span th:case="0">🎒</span>
+                            <span th:case="1">🧥</span>
+                            <span th:case="2">👟</span>
+                            <span th:case="*">🏔️</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h1 class="mb-3" th:text="${product.name}">Название товара</h1>
+                <h2 class="product-price mb-4" th:text="${product.price} + ' ₽'">0 ₽</h2>
+                
+                <div class="mb-4">
+                    <span class="badge" th:classappend="${product.stock > 0} ? 'badge-success' : 'badge-warning'"
+                          th:text="${product.stock > 0} ? '✓ В наличии (' + ${product.stock} + ' шт.)' : '✗ Нет в наличии'">
+                        В наличии
+                    </span>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Описание</h5>
+                        <p class="card-text" th:text="${product.description ?: 'Качественный товар для активного отдыха и приключений. Изготовлен из высококачественных материалов, обеспечивает комфорт и надежность в любых условиях.'}">
+                            Описание товара
+                        </p>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <!-- Кнопка для авторизованных пользователей -->
+                    <form sec:authorize="isAuthenticated()" 
+                          th:action="@{/orders/create}" 
+                          method="post" 
+                          style="display: inline-block; width: 100%;">
+                        <input type="hidden" name="productId" th:value="${product.id}">
+                        <button type="submit" 
+                                class="btn btn-primary btn-lg w-100" 
+                                th:disabled="${product.stock == 0}">
+                            <span th:if="${product.stock > 0}">🛒 Купить сейчас</span>
+                            <span th:if="${product.stock == 0}">✗ Товар закончился</span>
+                        </button>
+                    </form>
+                    
+                    <!-- Кнопка для неавторизованных пользователей -->
+                    <a sec:authorize="!isAuthenticated()" 
+                       th:href="@{/login(order=true)}" 
+                       class="btn btn-primary btn-lg">
+                        🔐 Войти для покупки
+                    </a>
+                    
+                    <a th:href="@{/catalog}" class="btn btn-outline-secondary">Продолжить покупки</a>
+                </div>
+
+                <div class="mt-4">
+                    <h6>Характеристики:</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">✓ Качественные материалы</li>
+                        <li class="mb-2">✓ Гарантия производителя</li>
+                        <li class="mb-2">✓ Быстрая доставка</li>
+                        <li class="mb-2">✓ Обмен и возврат в течение 14 дней</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p class="mb-2">🏔️ ActiveWear - Ваш надежный спутник в приключениях</p>
+            <p class="small mb-0">&copy; 2026 Все права защищены</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

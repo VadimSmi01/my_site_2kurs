@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог товаров - ActiveWear</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">🏔️ ActiveWear</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" style="border: 1px solid white;">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/}">Главная</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" th:href="@{/catalog}">Каталог</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link" th:href="@{/admin}">Админ-панель</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/orders/my}">📦 Мои заказы</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <span class="navbar-text me-3">👤 <strong sec:authentication="name"></strong></span>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/logout}">Выйти</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="!isAuthenticated()">
+                        <a class="nav-link" th:href="@{/login}">Войти</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">🏔️ Каталог товаров</h2>
+            <span class="badge bg-primary" th:text="${#lists.size(products)} + ' товаров'">0 товаров</span>
+        </div>
+
+        <div class="row">
+            <div th:each="product : ${products}" class="col-lg-4 col-md-6 mb-4">
+                <div class="product-card">
+                    <div class="product-image" style="position: relative;">
+                        <!-- Используем URL изображения или иконку по умолчанию -->
+                        <img th:if="${product.imageUrl != null && !product.imageUrl.isEmpty()}" 
+                             th:src="${product.imageUrl}" 
+                             th:alt="${product.name}"
+                             style="width: 100%; height: 100%; object-fit: cover; position: relative; z-index: 1;"
+                             onerror="this.onerror=null; this.style.display='none'; var fallback = this.parentElement.querySelector('.product-icon-fallback'); if(fallback) fallback.style.display='flex';">
+                        <div th:classappend="${product.imageUrl == null || product.imageUrl.isEmpty() ? 'product-icon-fallback' : 'product-icon-fallback'}" 
+                             th:style="${product.imageUrl == null || product.imageUrl.isEmpty() ? 'display: flex;' : 'display: none;'}"
+                             style="font-size: 3rem; opacity: 0.3; align-items: center; justify-content: center; width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 0;">
+                            <span th:switch="${product.id % 4}">
+                                <span th:case="0">🎒</span>
+                                <span th:case="1">🧥</span>
+                                <span th:case="2">👟</span>
+                                <span th:case="*">🏔️</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="product-card-body">
+                        <h5 class="product-title" th:text="${product.name}">Название</h5>
+                        <p class="product-price" th:text="${product.price} + ' ₽'">0 ₽</p>
+                        <p class="product-description" th:text="${product.description ?: 'Качественный товар для активного отдыха'}">Описание</p>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="product-stock" th:classappend="${product.stock > 0} ? 'badge-success' : 'badge-warning'" 
+                                  th:text="${product.stock > 0} ? 'В наличии (' + ${product.stock} + ')' : 'Нет в наличии'">
+                                В наличии
+                            </span>
+                        </div>
+                        <a th:href="@{/catalog/{id}(id=${product.id})}" class="btn btn-primary w-100">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(products)}" class="alert alert-info text-center">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">🏔️</div>
+            <h4>Каталог пуст</h4>
+            <p>Товары скоро появятся. Следите за обновлениями!</p>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p class="mb-2">🏔️ ActiveWear - Ваш надежный спутник в приключениях</p>
+            <p class="small mb-0">&copy; 2026 Все права защищены</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
